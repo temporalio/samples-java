@@ -10,10 +10,10 @@ import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
 import io.temporal.client.WorkflowUpdateStage;
 import io.temporal.common.RetryOptions;
+import io.temporal.nexus.Nexus;
 import io.temporal.nexus.TemporalNexusClient;
 import io.temporal.nexus.TemporalOperation;
 import io.temporal.nexus.TemporalOperationResult;
-import io.temporal.nexus.TemporalOperationStartContext;
 import io.temporal.samples.nexuswalkthrough.generatedservice.ApprovalService;
 import io.temporal.samples.nexuswalkthrough.generatedservice.AttachApprovalContextInput;
 import io.temporal.samples.nexuswalkthrough.generatedservice.GetApprovalStatusInput;
@@ -73,7 +73,7 @@ public class ApprovalServiceImpl {
   // @@@SNIPSTART samples-java-nexus-walkthrough-request-approval
   @TemporalOperation
   public TemporalOperationResult<RequestApprovalOutput> requestApproval(
-      TemporalOperationStartContext ctx, TemporalNexusClient client, RequestApprovalInput input) {
+      TemporalNexusClient client, RequestApprovalInput input) {
     return client.startWorkflow(
         ApprovalWorkflow.class,
         ApprovalWorkflow::runApproval,
@@ -106,7 +106,7 @@ public class ApprovalServiceImpl {
   // @@@SNIPSTART samples-java-nexus-walkthrough-remind-approver
   @TemporalOperation
   public TemporalOperationResult<Void> remindApprover(
-      TemporalOperationStartContext ctx, TemporalNexusClient client, RemindApproverInput input) {
+      TemporalNexusClient client, RemindApproverInput input) {
     client
         .getWorkflowClient()
         .newWorkflowStub(ApprovalWorkflow.class, ApprovalWorkflowId.forItem(input.getItemId()))
@@ -134,7 +134,7 @@ public class ApprovalServiceImpl {
   // @@@SNIPSTART samples-java-nexus-walkthrough-get-approval-status
   @TemporalOperation
   public TemporalOperationResult<GetApprovalStatusOutput> getApprovalStatus(
-      TemporalOperationStartContext ctx, TemporalNexusClient client, GetApprovalStatusInput input) {
+      TemporalNexusClient client, GetApprovalStatusInput input) {
     return TemporalOperationResult.sync(
         client
             .getWorkflowClient()
@@ -161,8 +161,7 @@ public class ApprovalServiceImpl {
   // @@@SNIPSTART samples-java-nexus-walkthrough-submit-decision
   @TemporalOperation
   public TemporalOperationResult<SubmitDecisionOutput> submitDecision(
-      TemporalOperationStartContext ctx, TemporalNexusClient client, SubmitDecisionInput input)
-      throws OperationException {
+      TemporalNexusClient client, SubmitDecisionInput input) throws OperationException {
     return client.startWorkflowUpdate(
         ApprovalWorkflow.class,
         ApprovalWorkflowId.forItem(input.getItemId()),
@@ -201,9 +200,7 @@ public class ApprovalServiceImpl {
   // @@@SNIPSTART samples-java-nexus-walkthrough-attach-context
   @TemporalOperation
   public TemporalOperationResult<Void> attachApprovalContext(
-      TemporalOperationStartContext ctx,
-      TemporalNexusClient client,
-      AttachApprovalContextInput input) {
+      TemporalNexusClient client, AttachApprovalContextInput input) {
     WorkflowClient workflowClient = client.getWorkflowClient();
     ApprovalWorkflow stub =
         workflowClient.newWorkflowStub(
@@ -250,7 +247,7 @@ public class ApprovalServiceImpl {
   // @@@SNIPSTART samples-java-nexus-walkthrough-notify-requester
   @TemporalOperation
   public TemporalOperationResult<NotifyRequesterOutput> notifyRequester(
-      TemporalOperationStartContext ctx, TemporalNexusClient client, NotifyRequesterInput input) {
+      TemporalNexusClient client, NotifyRequesterInput input) {
     return client.startActivity(
         ApprovalActivities.class,
         ApprovalActivities::notifyRequester,
@@ -260,7 +257,7 @@ public class ApprovalServiceImpl {
             // Deriving the Activity Id from the request Id keeps a retried Nexus start
             // request targeting the same Activity Execution instead of sending a second
             // notification.
-            .setId("notify-" + ctx.getRequestId())
+            .setId("notify-" + Nexus.getOperationContext().getInfo().getRequestId())
             .setTaskQueue(HandlerWorker.DEFAULT_TASK_QUEUE_NAME)
             .setStartToCloseTimeout(Duration.ofSeconds(10))
             .setScheduleToCloseTimeout(Duration.ofMinutes(5))

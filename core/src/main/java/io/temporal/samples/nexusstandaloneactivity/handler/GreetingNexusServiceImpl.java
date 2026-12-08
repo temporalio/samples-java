@@ -20,7 +20,7 @@ public class GreetingNexusServiceImpl {
   public OperationHandler<GreetingNexusService.GreetingInput, GreetingNexusService.GreetingOutput>
       greet() {
     return TemporalOperationHandler.create(
-        (ctx, client, input) ->
+        (client, input) ->
             client.startActivity(
                 GreetingActivity.class,
                 GreetingActivity::createGreeting,
