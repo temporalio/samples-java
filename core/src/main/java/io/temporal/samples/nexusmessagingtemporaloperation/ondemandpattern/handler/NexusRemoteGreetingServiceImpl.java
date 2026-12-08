@@ -11,7 +11,6 @@ import io.temporal.client.WorkflowUpdateStage;
 import io.temporal.nexus.TemporalNexusClient;
 import io.temporal.nexus.TemporalOperation;
 import io.temporal.nexus.TemporalOperationResult;
-import io.temporal.nexus.TemporalOperationStartContext;
 import io.temporal.samples.nexusmessagingtemporaloperation.ondemandpattern.service.Language;
 import io.temporal.samples.nexusmessagingtemporaloperation.ondemandpattern.service.NexusRemoteGreetingService;
 import org.slf4j.Logger;
@@ -49,9 +48,7 @@ public class NexusRemoteGreetingServiceImpl {
   // completes when the Workflow returns.
   @TemporalOperation
   public TemporalOperationResult<String> runFromRemote(
-      TemporalOperationStartContext ctx,
-      TemporalNexusClient client,
-      NexusRemoteGreetingService.RunFromRemoteInput input) {
+      TemporalNexusClient client, NexusRemoteGreetingService.RunFromRemoteInput input) {
     logger.info("RunFromRemote was received for userID {}", input.getUserId());
     return client.startWorkflow(
         GreetingWorkflow.class,
@@ -70,9 +67,7 @@ public class NexusRemoteGreetingServiceImpl {
 
   @TemporalOperation
   public TemporalOperationResult<NexusRemoteGreetingService.GetLanguagesOutput> getLanguages(
-      TemporalOperationStartContext ctx,
-      TemporalNexusClient client,
-      NexusRemoteGreetingService.GetLanguagesInput input) {
+      TemporalNexusClient client, NexusRemoteGreetingService.GetLanguagesInput input) {
     logger.info("Query for GetLanguages was received for userId {}", input.getUserId());
     return TemporalOperationResult.sync(
         getWorkflowStub(client, input.getUserId())
@@ -81,9 +76,7 @@ public class NexusRemoteGreetingServiceImpl {
 
   @TemporalOperation
   public TemporalOperationResult<Language> getLanguage(
-      TemporalOperationStartContext ctx,
-      TemporalNexusClient client,
-      NexusRemoteGreetingService.GetLanguageInput input) {
+      TemporalNexusClient client, NexusRemoteGreetingService.GetLanguageInput input) {
     logger.info("Query for GetLanguage was received for userId {}", input.getUserId());
     return TemporalOperationResult.sync(getWorkflowStub(client, input.getUserId()).getLanguage());
   }
@@ -91,9 +84,7 @@ public class NexusRemoteGreetingServiceImpl {
   // Uses setLanguageUsingActivity so that new languages are fetched via an activity.
   @TemporalOperation
   public TemporalOperationResult<Language> setLanguage(
-      TemporalOperationStartContext ctx,
-      TemporalNexusClient client,
-      NexusRemoteGreetingService.SetLanguageInput input)
+      TemporalNexusClient client, NexusRemoteGreetingService.SetLanguageInput input)
       throws OperationException {
     logger.info("Update for SetLanguage was received for userId {}", input.getUserId());
     return client.startWorkflowUpdate(
@@ -115,9 +106,7 @@ public class NexusRemoteGreetingServiceImpl {
 
   @TemporalOperation
   public TemporalOperationResult<NexusRemoteGreetingService.ApproveOutput> approve(
-      TemporalOperationStartContext ctx,
-      TemporalNexusClient client,
-      NexusRemoteGreetingService.ApproveInput input) {
+      TemporalNexusClient client, NexusRemoteGreetingService.ApproveInput input) {
     logger.info("Signal for Approve was received for userId {}", input.getUserId());
     getWorkflowStub(client, input.getUserId())
         .approve(new GreetingWorkflow.ApproveInput(input.getName()));
@@ -136,9 +125,7 @@ public class NexusRemoteGreetingServiceImpl {
   // Like approve, this is sync messaging: it completes during the handler call.
   @TemporalOperation
   public TemporalOperationResult<Void> attachApprovalContext(
-      TemporalOperationStartContext ctx,
-      TemporalNexusClient client,
-      NexusRemoteGreetingService.AttachApprovalContextInput input) {
+      TemporalNexusClient client, NexusRemoteGreetingService.AttachApprovalContextInput input) {
     logger.info(
         "AttachApprovalContext was received for userId {}: {}", input.getUserId(), input.getNote());
     WorkflowClient workflowClient = client.getWorkflowClient();
