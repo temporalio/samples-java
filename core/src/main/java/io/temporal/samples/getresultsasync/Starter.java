@@ -3,7 +3,7 @@ package io.temporal.samples.getresultsasync;
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
 import io.temporal.client.WorkflowStub;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CompletableFuture;
 
 public class Starter {
 
@@ -11,7 +11,6 @@ public class Starter {
    * Show the use and difference between getResult and getResultAsync for waiting on workflow
    * results.
    */
-  @SuppressWarnings("FutureReturnValueIgnored")
   public static void main(String[] args) {
     MyWorkflow workflowStub1 =
         Worker.client.newWorkflowStub(
@@ -37,29 +36,16 @@ public class Starter {
 
     // getResultAsync returns a CompletableFuture
     // It is not a blocking call like getResult(...)
-    untypedStub2
-        .getResultAsync(String.class)
-        .thenApply(
-            result2 -> {
-              System.out.println("Result2: " + result2);
-              return result2;
-            });
-
-    System.out.println("Waiting on result2...");
-    // Our workflow sleeps for 5 seconds (async)
-    // Here we block the thread (Thread.sleep) for 7 (2 more than the workflow exec time)
-    // To show that getResultsAsync completion happens during this time (async)
-    sleep(7);
+    printAsyncResult(untypedStub2.getResultAsync(String.class));
     System.out.println("Done waiting on result2...");
     System.exit(0);
   }
 
-  private static void sleep(int seconds) {
-    try {
-      Thread.sleep(TimeUnit.SECONDS.toMillis(seconds));
-    } catch (InterruptedException e) {
-      System.out.println("Exception: " + e.getMessage());
-      System.exit(0);
-    }
+  static void printAsyncResult(CompletableFuture<String> result) {
+    CompletableFuture<Void> printedResult =
+        result.thenAccept(result2 -> System.out.println("Result2: " + result2));
+
+    System.out.println("Waiting on result2...");
+    printedResult.join();
   }
 }
