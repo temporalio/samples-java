@@ -12,4 +12,6 @@ target
 .settings/
 bin/
 core/.vscode/
+.vscode/
+temporal.db
 .claude/

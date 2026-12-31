@@ -79,15 +79,16 @@ public class ClusterManagerWorkflowWorkerTest {
   }
 
   @Test
-  public void testUpdateIdempotency() {
+  public void testUpdateIdempotency() throws ExecutionException, InterruptedException {
     ClusterManagerWorkflow cluster =
         testWorkflowRule
             .getWorkflowClient()
             .newWorkflowStub(
                 ClusterManagerWorkflow.class,
                 WorkflowOptions.newBuilder().setTaskQueue(testWorkflowRule.getTaskQueue()).build());
-    WorkflowClient.execute(
-        cluster::run, new ClusterManagerWorkflow.ClusterManagerInput(Optional.empty(), false));
+    CompletableFuture<ClusterManagerWorkflow.ClusterManagerResult> result =
+        WorkflowClient.execute(
+            cluster::run, new ClusterManagerWorkflow.ClusterManagerInput(Optional.empty(), false));
 
     cluster.startCluster();
 
@@ -100,6 +101,9 @@ public class ClusterManagerWorkflowWorkerTest {
             new ClusterManagerWorkflow.ClusterManagerAssignNodesToJobInput(5, "test-job"));
 
     Assert.assertTrue(result1.getNodesAssigned().size() >= result2.getNodesAssigned().size());
+
+    cluster.stopCluster();
+    result.get();
   }
 
   @Test
