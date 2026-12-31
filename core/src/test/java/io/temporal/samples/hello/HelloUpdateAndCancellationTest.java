@@ -205,6 +205,7 @@ public class HelloUpdateAndCancellationTest {
     try {
       Thread.sleep(TimeUnit.SECONDS.toMillis(seconds));
     } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
     }
   }
 }
